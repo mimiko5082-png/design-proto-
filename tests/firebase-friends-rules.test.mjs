@@ -121,6 +121,11 @@ test('Firebase: Google identity, invitation-only membership and private photo ow
     await assertFails(set(ref(bob,`${path}/stamps/unknown/bob`),true));
     await assertFails(set(ref(eve,`${path}/stamps/heart/eve`),true));
     await assertSucceeds(update(ref(alice,path),{caption:'更新',createdAt:time()}));
+    // A photograph sent from the library carries library:true; only its author sets or clears it.
+    await assertSucceeds(update(ref(alice,path),{library:true,createdAt:time()}));
+    await assertFails(update(ref(alice,path),{library:'yes',createdAt:time()}));
+    await assertFails(update(ref(bob,path),{library:null}));
+    await assertSucceeds(update(ref(alice,path),{library:null,createdAt:time()}));
     assert.equal((await get(ref(bob,comment))).val().text,'すてき');
     await assertFails(set(ref(alice,'groups/friends/photos/oversize'),{...photo,image:'data:image/png;base64,'+'A'.repeat(1100000)}));
     await assertFails(set(ref(alice,'groups/friends/photos/url'),{...photo,image:'https://example.com/photo.png'}));

@@ -63,6 +63,10 @@
               ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('groups').child($group).child('members').child(auth.uid).exists() && data.parent().child('author').val() == auth.uid && newData.exists()",
               ".validate": "newData.isString() && newData.val().length <= 120"
             },
+            "library": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('groups').child($group).child('members').child(auth.uid).exists() && data.parent().child('author').val() == auth.uid",
+              ".validate": "newData.isBoolean() && newData.val() == true"
+            },
             "createdAt": {
               ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('groups').child($group).child('members').child(auth.uid).exists() && data.parent().child('author').val() == auth.uid && newData.exists()",
               ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"

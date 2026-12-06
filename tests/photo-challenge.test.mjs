@@ -151,3 +151,13 @@ test('photo caption is optional, bounded, and separate from the private reflecti
   assert.equal(card.caption,''); assert.equal(card.reflection,'以前の自分用メモ');
   assert.equal(makeCard({...draft,caption:'みんなに添えるひとこと'},topic.lines).caption,'みんなに添えるひとこと');
 });
+test('a photograph chosen from the library is marked, and the mark does not clash with the verse source', () => {
+  const topic = dailyTopic('2026-12-07');
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const draft = {id:'photo-challenge-2026-12-07',topicId:topic.id,topicDay:'2026-12-07',creation:'photo-challenge',image};
+  const fromLibrary = makeCard({...draft, fromLibrary:true}, topic.lines);
+  assert.equal(fromLibrary.fromLibrary, true);
+  assert.equal(typeof fromLibrary.source, 'string');
+  assert.equal('fromLibrary' in makeCard(draft, topic.lines), false);
+  assert.equal('fromLibrary' in makeCard({...draft, fromLibrary:'yes'}, topic.lines), false);
+});

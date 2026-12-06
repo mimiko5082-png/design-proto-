@@ -10,5 +10,5 @@ export async function ensureSharingProfile(){
 }
 export async function publishCard(card){
   if(!await ensureSharingProfile())return false;
-  return sharingAPI('publish',{day:card.day,topicId:card.topicId,image:card.image,caption:card.caption||''});
+  return sharingAPI('publish',{day:card.day,topicId:card.topicId,image:card.image,caption:card.caption||'',library:card.fromLibrary===true});
 }

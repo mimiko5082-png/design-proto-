@@ -22,7 +22,7 @@ export async function demoAPI(action,input={}) {
   const profile=JSON.parse(localStorage.getItem('basho_public_profile_v1')||'null');
   const day=input.day||state.day,existing=state.posts.find(post=>post.memberId===member.id&&post.day===day),id=existing?.id || day+'_'+member.id;
   const topic=dailyTopic(day),now=Date.now();
-  const post={id,memberId:member.id,name:profile.name,day,topicId:topic.id,modern:topic.modern,image:input.image,caption:input.caption,createdAt:existing?.createdAt || now,updatedAt:now};
+  const post={id,memberId:member.id,name:profile.name,day,topicId:topic.id,modern:topic.modern,image:input.image,caption:input.caption,...(input.library===true?{library:true}:{}),createdAt:existing?.createdAt || now,updatedAt:now};
   state.posts=[post,...state.posts.filter(post=>post.id!==id)];
   localStorage.setItem(KEY,JSON.stringify(state));return {published:true,id,day:state.day,updatedAt:now};
  }

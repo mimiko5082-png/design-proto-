@@ -114,7 +114,13 @@ try:
   page.locator('[data-haiku-action=retake]').click()
   expect(page.locator('.reading-error')).to_contain_text('カメラへのアクセスを許可')
   expect(page.locator('basho-haiku .haiku-photo')).to_have_attribute('src',saved)
-  with page.expect_file_chooser() as picker:page.locator('[data-haiku-action=pick-file]').click()
+  # Choosing a saved photograph asks first; going back closes the question without a picker.
+  page.locator('[data-haiku-action=pick-file]').first.click()
+  expect(page.locator('.library-confirm-dialog')).to_contain_text('オレンジ色')
+  page.locator('[data-library-back]').click()
+  expect(page.locator('.library-confirm-dialog')).to_have_count(0)
+  page.locator('[data-haiku-action=pick-file]').first.click()
+  with page.expect_file_chooser() as picker:page.locator('[data-library-ok]').click()
   picker.value.set_files([])
   # Permission granted after cancellation must stop its stale stream immediately.
   page.evaluate("() => { navigator.mediaDevices.getUserMedia=async constraints=>{await new Promise(resolve=>window.releaseCamera=resolve);return window.realGetCamera(constraints)}; }")

@@ -4257,6 +4257,10 @@ basho-haiku, basho-friends, basho-public-feed, basho-reading, basho-fcm-settings
    becomes the way to みんなの記録.
    ========================================================================== */
 :root { --frame-color: var(--green); --frame-w: clamp(10px, 3vw, 14px); --tabbar-h: 0px; }
+/* A photograph sent from the library, not taken on the day's screen: the same frame, in fluorescent orange. */
+:root { --library-color: #ff7a1a; }
+.is-library { --frame-color: var(--library-color); }
+.library-confirm-dialog .library-word { color: var(--library-color); font-weight: 800; }
 .tabbar { display: none !important; }
 .view { padding-bottom: calc(132px + var(--safe-bottom)); }
 .toast { bottom: calc(104px + var(--safe-bottom)); }
@@ -4713,3 +4717,7 @@ dialog.leave-sheet::backdrop { background: #000000b8; }
   .setup-row .flow-primary { font-size: 15px; }
   .guide-times small, .guide-steps small { font-size: 13px; }
 }
+.library-confirm-dialog { border-color: var(--library-color); }
+.library-confirm-dialog h2 { color: var(--library-color); }
+.library-confirm-dialog > strong { display: block; font-size: 15px; line-height: 1.6; }
+.library-confirm-dialog > p { font-size: 12px; }

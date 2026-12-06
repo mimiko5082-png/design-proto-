@@ -29,6 +29,6 @@ export function unsharedMonthCards(cards,month,posts,today=japanDay()){
 export function calendarPosts(cards,posts){
   const sharedDays=new Set(posts.filter(post=>post.own).map(post=>post.day));
   const local=cards.filter(card=>['photo-challenge','photo-ai'].includes(card.creation) && validDay(card.day) && typeof card.image==='string' && card.image && !sharedDays.has(card.day))
-    .map(card=>({id:'local:'+card.id,day:card.day,image:card.image,modern:card.modern,caption:card.caption||'',createdAt:card.createdAt,name:'自分',own:true,localOnly:true}));
+    .map(card=>({id:'local:'+card.id,day:card.day,image:card.image,modern:card.modern,caption:card.caption||'',...(card.fromLibrary===true?{library:true}:{}),createdAt:card.createdAt,name:'自分',own:true,localOnly:true}));
   return [...posts,...local];
 }

@@ -169,7 +169,7 @@ export async function firebaseSharingAPI(action,data={}){
       if((data.caption||'').length>120)throw new FriendsError('ひとことは120文字までです。');
       const id=`${postDay}_${uid}`,path=`${base}/photos/${id}`;
       // Update photo fields separately, preserving friends' comments and stamps.
-      await s.dbSDK.update(ref(s.db,path),{author:uid,name:currentUser.displayName||'友達',day:postDay,topicId:data.topicId,image:data.image,caption:data.caption||'',createdAt:s.dbSDK.serverTimestamp()});return {id};
+      await s.dbSDK.update(ref(s.db,path),{author:uid,name:currentUser.displayName||'友達',day:postDay,topicId:data.topicId,image:data.image,caption:data.caption||'',library:data.library===true?true:null,createdAt:s.dbSDK.serverTimestamp()});return {id};
     }
     if(!/^[A-Za-z0-9_-]{1,180}$/.test(data.photoId||''))throw new FriendsError('写真を選択してください。');
     if(action==='detail'){

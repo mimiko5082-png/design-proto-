@@ -48,7 +48,7 @@ function rememberShared(id){try{localStorage.setItem(SHARED_KEY,JSON.stringify([
 class HaikuCards extends HTMLElement {
   connectedCallback() {
     this.day = japanDay(); this.topic = dailyTopic(this.day);
-    this.caption = '';
+    this.caption = ''; this.imageSource = 'camera';
     this.reflection = ''; this.noteEdited = false; this.showHint = false; this.noteOpen = false; this.restoring = true;
     this.busy = false; this.message = ''; this.error = ''; this.selection = 0; this.posting=false;this.shared=false;this.shareFailed=false;this.publishError='';
     this.cameraFacing = 'environment'; this.cameraSession = 0; this.cameraStream = null; this.cameraOpening = false; this.cameraReady = false;
@@ -76,11 +76,11 @@ class HaikuCards extends HTMLElement {
       if (action === 'camera-environment') this.switchCamera('environment');
       if (action === 'camera-close') this.closeCamera();
       if (action === 'camera-shoot') this.capturePhoto();
-      if (action === 'pick-file' && !this.busy && !this.restoring) { const input=this.querySelector('[data-haiku-upload]'); input.value=''; input.click(); }
+      if (action === 'pick-file' && !this.busy && !this.restoring) this.confirmLibrary();
       if (action === 'save') this.save();
-      if (action === 'cancel-photo' && !this.busy) { this.image = this.card.image; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || ''; this.message = '写真・メモの変更を取り消しました。'; this.error = ''; this.render(); }
+      if (action === 'cancel-photo' && !this.busy) { this.image = this.card.image; this.imageSource = this.card.fromLibrary === true ? 'library' : 'camera'; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || ''; this.message = '写真・メモの変更を取り消しました。'; this.error = ''; this.render(); }
     };
-    this.onChange = event => { if (this.refreshDay()) return; if (event.target.matches('[data-haiku-photo],[data-haiku-upload]') && event.target.files[0]) { if (this.cameraStream || this.cameraOpening) this.stopCamera(); this.selectPhoto(event.target.files[0]); } };
+    this.onChange = event => { if (this.refreshDay()) return; if (event.target.matches('[data-haiku-photo],[data-haiku-upload]') && event.target.files[0]) { if (this.cameraStream || this.cameraOpening) this.stopCamera(); this.selectPhoto(event.target.files[0], event.target.matches('[data-haiku-upload]') ? 'library' : 'camera'); } };
     this.onInput = event => {
       if (event.target.matches('[data-photo-caption]')) { this.caption = event.target.value; this.paintDraftControls(); }
     };
@@ -109,7 +109,7 @@ class HaikuCards extends HTMLElement {
     this.stopCamera(); this.cameraError = '';
     this.selection++;
     this.day = day; this.topic = dailyTopic(day); this.showHint = false; this.noteOpen = false; this.restoring = true;
-    this.card = null; this.image = null; this.caption = ''; this.reflection = ''; this.noteEdited = false; this.saved = false; this.busy = false; this.error = ''; this.posting=false;this.shared=false; this.shareFailed=false; this.publishError='';
+    this.card = null; this.image = null; this.imageSource = 'camera'; this.caption = ''; this.reflection = ''; this.noteEdited = false; this.saved = false; this.busy = false; this.error = ''; this.posting=false;this.shared=false; this.shareFailed=false; this.publishError='';
     this.message = '新しい日になりました。今日のお題に切り替わりました。昨日までの保存済み写真はカレンダーに残っています。';
     this.render(); this.restore();
     window.dispatchEvent(new Event('basho-reading-updated'));
@@ -122,7 +122,7 @@ class HaikuCards extends HTMLElement {
       if (!this.isConnected || revision !== this.selection) return;
       const card = cards.find(card => card.id === `photo-challenge-${this.day}`);
       if (card) {
-        this.card = card; this.image = card.image; this.caption = card.caption || ''; if (!this.noteEdited) this.reflection = card.reflection || ''; this.saved = true; this.shared = sharedCards().includes(card.id);
+        this.card = card; this.image = card.image; this.imageSource = card.fromLibrary === true ? 'library' : 'camera'; this.caption = card.caption || ''; if (!this.noteEdited) this.reflection = card.reflection || ''; this.saved = true; this.shared = sharedCards().includes(card.id);
         const savedTopic = topicById(card.topicId);
         if (savedTopic) this.topic = { ...savedTopic, modern: card.modern || savedTopic.modern, original: card.original || savedTopic.original };
       }
@@ -234,17 +234,37 @@ class HaikuCards extends HTMLElement {
       const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Camera capture failed')),'image/jpeg',.9));
       if(session!==this.cameraSession || !this.isConnected) return;
       this.stopCamera(); this.cameraError='';
-      await this.selectPhoto(new File([blob],'basho-camera.jpg',{type:'image/jpeg'}));
+      await this.selectPhoto(new File([blob],'basho-camera.jpg',{type:'image/jpeg'}),'camera');
     } catch {
       if(session!==this.cameraSession || !this.isConnected) return;
       this.stopCamera(); this.cameraError='撮影できませんでした。もう一度カメラを開いてお試しください。'; this.render();
     }
   }
-  async selectPhoto(file) {
+  // A photograph from the library is allowed, but the day's shot is meant to be taken now: ask once,
+  // and say that it will be shown in orange.
+  confirmLibrary() {
+    if (document.querySelector('.library-confirm-dialog')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'post-complete-dialog library-confirm-dialog';
+    dialog.setAttribute('aria-labelledby', 'library-confirm-title');
+    dialog.innerHTML = `<h2 id="library-confirm-title">ちょっと待って</h2><strong>いま、目の前の景色は撮れませんか？</strong><p>撮っておいた写真も送れます。そのときは枠と文字が<b class="library-word">オレンジ色</b>になり、あとから送った一枚だと友達にも分かります。</p><button type="button" class="main-button" data-library-back>カメラで撮る</button><button type="button" class="post-later" data-library-ok>撮っておいた写真を選ぶ</button>`;
+    document.body.append(dialog);
+    const close = () => { dialog.close(); dialog.remove(); };
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.querySelector('[data-library-back]').addEventListener('click', close);
+    dialog.querySelector('[data-library-ok]').addEventListener('click', () => {
+      close();
+      const input = this.querySelector('[data-haiku-upload]');
+      if (!input || this.busy || this.restoring) return;
+      input.value = ''; input.click();
+    });
+    dialog.showModal();
+  }
+  async selectPhoto(file, source = 'camera') {
     if (this.busy || this.restoring || this.cameraStream || this.cameraOpening || !file) return;
     const revision = ++this.selection;
     this.busy = true; this.error = ''; this.render();
-    try { const image = await preparePhoto(file); if (revision === this.selection) { this.image = image; this.cameraError = ''; } }
+    try { const image = await preparePhoto(file); if (revision === this.selection) { this.image = image; this.imageSource = source === 'library' ? 'library' : 'camera'; this.cameraError = ''; } }
     catch (error) { if (revision === this.selection) this.error = error.message; }
     finally { if (revision === this.selection && this.isConnected) { this.busy = false; this.render(); } }
   }
@@ -272,18 +292,18 @@ class HaikuCards extends HTMLElement {
     try {
       if (this.saved) {
         if(!this.hasPendingChanges()){if(await this.publishSavedCard(this.card))this.showRecords();return;}
-        const updated = await replaceCardPhoto(this.card.id, this.image, this.reflection, this.caption);
+        const updated = await replaceCardPhoto(this.card.id, this.image, this.reflection, this.caption, this.imageSource);
         window.dispatchEvent(new Event('basho-reading-updated'));
         if (revision !== this.selection || !this.isConnected) return;
         const photoChanged = this.image !== this.card.image;
         this.card = updated;
-        this.image = this.card.image; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || '';
+        this.image = this.card.image; this.imageSource = this.card.fromLibrary === true ? 'library' : 'camera'; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || '';
         this.message = photoChanged ? '写真を変更しました。カレンダーにも反映しました。' : 'ひとことを保存しました。';
         if(await this.publishSavedCard(updated))this.showRecords();
         window.dispatchEvent(new Event('basho-reading-updated'));
         return;
       }
-      const draft = { id: `photo-challenge-${this.day}`, topicDay: this.day, topicId: this.topic.id, creation: 'photo-challenge', image: this.image, reflection: this.reflection, caption: this.caption };
+      const draft = { id: `photo-challenge-${this.day}`, topicDay: this.day, topicId: this.topic.id, creation: 'photo-challenge', image: this.image, fromLibrary: this.imageSource === 'library', reflection: this.reflection, caption: this.caption };
       const card = makeCard(draft, this.topic.lines);
       const added = await saveCard(card);
       // Another tab may have saved today's photo first. Keep that photo as canonical.
@@ -292,7 +312,7 @@ class HaikuCards extends HTMLElement {
       if (revision !== this.selection || !this.isConnected) return;
       this.card = savedCard;
       if (!this.card) throw Error('Save failed');
-      this.image = this.card.image; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || ''; this.saved = true;
+      this.image = this.card.image; this.imageSource = this.card.fromLibrary === true ? 'library' : 'camera'; this.caption = this.card.caption || ''; this.reflection = this.card.reflection || ''; this.saved = true;
       this.message = added ? '今日の写真を保存しました。' : '今日の写真は保存済みです。';
       const published=await this.publishSavedCard(this.card);
       if(revision!==this.selection || !this.isConnected)return;
@@ -337,7 +357,7 @@ class HaikuCards extends HTMLElement {
     // While the camera runs (first shot or retake) the stage is the viewfinder.
     const live = !!(this.cameraOpening || this.cameraStream), showPhoto = !!this.image && !live, recorded = showPhoto && this.isRecorded();
     const verse = verseLines(this.topic);
-    this.innerHTML = `<section class="haiku-create photo-capture-home neo-capture">
+    this.innerHTML = `<section class="haiku-create photo-capture-home neo-capture${showPhoto&&this.imageSource==='library'?' is-library':''}">
     <input class="photo-capture-input" id="basho-photo-file" type="file" aria-label="写真を撮る・選ぶ" data-haiku-photo accept="image/jpeg,image/png,image/webp" capture="${this.cameraFacing}" ${this.busy||this.restoring?'disabled':''}>
     <input class="photo-capture-input" type="file" aria-label="端末の写真から選ぶ" data-haiku-upload accept="image/jpeg,image/png,image/webp" ${this.busy||this.restoring?'disabled':''}>
     <div class="capture-stage ${showPhoto?'has-photo':live?'no-photo is-live':'no-photo'}">
