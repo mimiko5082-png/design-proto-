@@ -4261,6 +4261,13 @@ basho-haiku, basho-friends, basho-public-feed, basho-reading, basho-fcm-settings
 :root { --library-color: #ff7a1a; }
 .is-library { --frame-color: var(--library-color); }
 .library-confirm-dialog .library-word { color: var(--library-color); font-weight: 800; }
+/* On friends' screens orange alone would not explain itself: a small tag in the frame's corner says so. */
+.postcard-later {
+  position: absolute; z-index: 3; right: 0; bottom: 0;
+  padding: 4px 6px 3px 8px; border-radius: 8px 0 0 0;
+  background: var(--library-color); color: #160a00;
+  font: italic 900 11px/1 var(--font-ui); letter-spacing: .02em; white-space: nowrap;
+}
 .tabbar { display: none !important; }
 .view { padding-bottom: calc(132px + var(--safe-bottom)); }
 .toast { bottom: calc(104px + var(--safe-bottom)); }

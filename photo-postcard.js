@@ -23,9 +23,10 @@ export const verseLines = (topic, original) => Array.isArray(topic?.lines) && to
 export const verseMarkup = lines => lines.map(line=>`<span>${escapeText(line)}</span>`).join('');
 // Longest line in characters: the verse is sized so that this line fills the width beside the date.
 export const verseChars = lines => Math.max(1, ...lines.map(line=>Array.from(line).length));
+export const fromLibrary = card => card?.library===true || card?.fromLibrary===true;
 export function postcardMarkup(card, {imageClass='',captionClass='',className=''}={}) {
-  const esc=escapeText;
-  return `<figure class="photo-postcard ${className}${card.library===true||card.fromLibrary===true?' is-library':''}"><img class="postcard-image ${imageClass}" src="${esc(card.image)}" alt="${esc(card.day)}の写真"><figcaption class="postcard-words"><span class="postcard-original" style="--verse-chars:${verseChars(verseLines(topicById(card.topicId),card.original))}">${verseMarkup(verseLines(topicById(card.topicId),card.original))}</span><span class="postcard-prompt">${esc(card.modern || '')}</span></figcaption>${dateMarkup(card,'postcard-date')}${card.caption?`<p class="postcard-caption ${captionClass}">${esc(card.caption)}</p>`:''}</figure>`;
+  const esc=escapeText, library=fromLibrary(card);
+  return `<figure class="photo-postcard ${className}${library?' is-library':''}"><img class="postcard-image ${imageClass}" src="${esc(card.image)}" alt="${esc(card.day)}の写真"><figcaption class="postcard-words"><span class="postcard-original" style="--verse-chars:${verseChars(verseLines(topicById(card.topicId),card.original))}">${verseMarkup(verseLines(topicById(card.topicId),card.original))}</span><span class="postcard-prompt">${esc(card.modern || '')}</span></figcaption>${dateMarkup(card,'postcard-date')}${card.caption?`<p class="postcard-caption ${captionClass}">${esc(card.caption)}</p>`:''}${library?'<small class="postcard-later" aria-label="撮っておいた写真をあとから送った一枚">あとから</small>':''}</figure>`;
 }
 function wrap(ctx,text,width) {
   const lines=[];for(const paragraph of String(text||'').split('\n')) {let line='';for(const char of paragraph){if(line&&ctx.measureText(line+char).width>width){lines.push(line);line=char;}else line+=char;}lines.push(line);}return lines;
@@ -37,7 +38,7 @@ export async function createPostcardFile(card) {
   if(!ctx)throw Error('Canvas unavailable');
   // Same poster frame as on screen: thick green border, every word in the border's colour,
   // heavy italic, no shadow, set against the edge.
-  const green=card.library===true||card.fromLibrary===true?LIBRARY_ORANGE:'#32b96e',W=1080,H=1800,border=Math.round(W*.03),iw=W-border*2,ih=H-border*2;
+  const green=fromLibrary(card)?LIBRARY_ORANGE:'#32b96e',W=1080,H=1800,border=Math.round(W*.03),iw=W-border*2,ih=H-border*2;
   const face='-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif';
   const type=(size,spacing=0)=>{ctx.font=`italic 900 ${size}px ${face}`;if('letterSpacing' in ctx)ctx.letterSpacing=`${(spacing*size).toFixed(1)}px`;};
   ctx.fillStyle=green;ctx.fillRect(0,0,W,H);
