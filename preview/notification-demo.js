@@ -1,6 +1,10 @@
 // A visual simulation only. Never requests permission or invokes Web Push.
-const morningTitle = '今日のお題、のぞいてみよう。';
-const morningBody = 'いつもの道に、まだ気づいていない一枚があるかも。芭蕉のお題をヒントに探してみよう。';
+import { dailyTopic } from './haiku-catalog.js';
+// Same text as the 8:00 push (firebase/functions/delivery.mjs): today's verse and its photo hint.
+const morningTitle = '芭蕉より、今日のまなざし';
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Tokyo'}).format(new Date());
+const topic = dailyTopic(today);
+const morningBody = `「${topic.lines.join(' ')}」\n${topic.photoHint}`;
 const nightTitle = '今日の景色、1枚残してみない？';
 const nightBody = 'まだなら、身近なところで一枚。撮った写真がある人は、今日の発見を振り返ってみよう。';
 export function showNotificationDemo(mode = 'morning') {

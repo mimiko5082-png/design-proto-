@@ -58,3 +58,12 @@ test('scheduled delivery pages through more than 200 devices and retains the int
  const counts=await sendScheduled(db,async message=>{sent++;assert.equal(message.data.tag,'basho-fcm-2026-11-16-night');},'night',()=>now,Date.parse('2026-11-16T14:50:00Z'));
  assert.equal(sent,205);assert.equal(counts.failed,0);
 });
+test('the morning notification shows today\'s verse and its photo hint, from the same catalogue as the app',async()=>{
+ const {readFileSync}=await import('node:fs');
+ assert.equal(readFileSync(new URL('../firebase/functions/haiku-catalog.mjs',import.meta.url),'utf8'),readFileSync(new URL('../haiku-catalog.js',import.meta.url),'utf8'),'run node scripts/sync-functions-catalog.mjs');
+ const {dailyTopic}=await import('../haiku-catalog.js');
+ const message=fcmMessage(token,'morning','2026-12-07');
+ assert.equal(message.data.title,'芭蕉より、今日のまなざし');
+ assert.equal(message.data.body,`「初雪や かけかゝりたる 橋のうへ」\n${dailyTopic('2026-12-07').photoHint}`);
+ assert.equal(fcmMessage(token,'night','2026-12-07').data.title,'今日の景色、1枚残してみない？');
+});

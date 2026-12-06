@@ -21,3 +21,4 @@
 .notification-demo-night .notification-demo-clock { font-size: clamp(66px,20vw,90px); }
 .notification-demo-switch { display: block; margin: 24px auto 0; border: 1px solid #9cbea97a; border-radius: 24px; padding: 9px 16px; background: #09251d66; color: #d8eadf; font: 12px/1.5 sans-serif; }
 .notification-demo-night .notification-demo-switch { background: #11233699; }
+.notification-demo-body { white-space: pre-line; }
