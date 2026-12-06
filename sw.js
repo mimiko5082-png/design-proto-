@@ -1,5 +1,5 @@
 importScripts("./firebase-messaging-sw.js");
-const CACHE_NAME = "basho-manazashi-design84";
+const CACHE_NAME = "basho-manazashi-design85";
 const APP_SHELL = [
   "./",
   "./index.html",

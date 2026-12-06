@@ -4356,6 +4356,21 @@ basho-haiku, basho-friends, basho-public-feed, basho-reading, basho-fcm-settings
 }
 .capture-extra-actions button svg { display: block; margin: auto; }
 .capture-extra-actions button:disabled { opacity: .45; }
+/* Upload: right beside the shutter, for when the camera can't be used — pick a photo taken earlier. */
+.capture-upload {
+  position: absolute; z-index: 3;
+  left: calc(50% + 54px); bottom: calc(26px + var(--safe-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border: 0; background: none; color: var(--frame-color);
+}
+.capture-upload-icon {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 2px solid var(--frame-color); border-radius: 50%;
+}
+.capture-upload-icon svg { display: block; }
+.capture-upload small { font: italic 900 11px/1 var(--font-ui); white-space: nowrap; }
+.capture-upload:disabled { opacity: .45; }
+.capture-upload:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 12px; }
 
 /* After the shot: one line of your own in the same voice, then post. */
 .neo-capture .photo-caption-field { left: 3px; right: 104px; bottom: calc(104px + var(--safe-bottom)); color: var(--frame-color); }
